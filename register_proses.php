@@ -1,9 +1,18 @@
 <?php
-session_start();
+require_once __DIR__ . '/session_boot.php';
+rh_session_start('user');
 require_once 'koneksi.php';
+require_once __DIR__ . '/flash.php';
 
+// Kembali ke form daftar dengan peringatan di halaman (bukan alert browser); isian tidak hilang.
 function kembali($pesan) {
-    echo "<script>alert(" . json_encode($pesan) . "); window.location='re_user.php?page=register';</script>";
+    flash_set('warning', 'Pendaftaran belum berhasil', $pesan, [
+        'scope' => 'register',
+        'name'  => trim($_POST['name'] ?? ''),
+        'email' => trim($_POST['email'] ?? ''),
+        'phone' => trim($_POST['phone'] ?? ''),
+    ]);
+    header('Location: re_user.php?page=register');
     exit();
 }
 
@@ -61,4 +70,4 @@ $_SESSION['role']  = $role;
 
 header("Location: re_user.php");
 exit();
-?>
+?>

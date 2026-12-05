@@ -1,0 +1,1 @@
+<?php header('Location: re_user.php'); exit;

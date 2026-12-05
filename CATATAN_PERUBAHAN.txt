@@ -1,0 +1,42 @@
+Perubahan revisi (27 Nov 2026)
+1. Dampak Lingkungan dihapus dari dashboard user (menu + tab). Di admin sudah tidak ada.
+2. Notifikasi sekarang nyata dari database untuk admin, user, dan kurir:
+   - Admin: pesanan baru, bukti transfer/e-wallet perlu dicek, bukti diunggah ulang, pengajuan penarikan, pesanan selesai.
+   - User: status pesanan, pembayaran terkonfirmasi/ditolak, kurir ditugaskan.
+   - Kurir: tugas baru ditugaskan, pendapatan masuk, cash/transfer penarikan diproses, setoran tunai diterima.
+   Ada penanda "belum dibaca", tombol "tandai dibaca", dan titik merah hanya muncul bila ada yang belum dibaca.
+3. Halaman admin, user, dan kurir kini memperbarui data otomatis (tiap 6-7 detik) tanpa perlu refresh:
+   pesanan transfer/e-wallet baru langsung muncul di admin, tugas baru langsung muncul di kurir.
+4. Admin: pengumuman nyata (ke semua / user / kurir / admin), pencatatan "Uang Tunai Diterima" untuk pesanan bayar di tempat
+   (kurir diberi tahu), dan pesanan tidak bisa diselesaikan tanpa kurir.
+5. Perbaikan pembacaan bukti transfer (data gambar besar) di server.
+Opsional: jalankan migrasi_notifikasi_setoran.sql (aplikasi juga membuatnya otomatis).
+
+Perubahan peringatan & perapian (30 Nov 2026)
+1. Semua peringatan bawaan browser ("localhost says ...") diganti tampil di dalam halaman:
+   - Login User / Admin / Kurir: salah kata sandi, email tidak ditemukan, kolom kosong, akun nonaktif/diblokir
+     (login_proses.php memakai flash.php; email yang sudah diketik tidak hilang).
+   - Daftar User (register_proses.php): pop-up di halaman, isian nama/email/telepon tetap terisi.
+   - Daftar Kurir (daftar_kurir_proses.php): halaman peringatan, tombol "Kembali ke Formulir".
+   - Admin (re_admin.php): akun kurir baru, blokir kurir (alasan), nonaktifkan/aktifkan kurir, terima uang tunai.
+   - Kurir (re_kurir.php): konfirmasi ubah status pesanan (Ditolak/Dibatalkan).
+   - Lupa kata sandi (re_user.php): pesan tampil sebagai pop-up.
+2. Login Admin hanya menerima akun admin, login Kurir hanya menerima akun kurir.
+3. Perapian: CSS login Admin & Kurir digabung ke auth.css; file cadangan di img/ dan info.php (phpinfo)
+   dipindah ke _arsip/ (dikunci .htaccess); private_documents/ dikunci .htaccess; toast admin berwarna merah untuk pesan gagal.
+
+
+Perubahan halaman kurir (30 Nov 2026)
+1. Menu/halaman "Penimbangan Sampah" di panel kurir dihapus. Kurir kini hanya mengunggah bukti penjemputan (foto sampah + keterangan).
+2. Kotak "Foto Hasil Timbangan" dan kolom "Hasil Timbangan" di Riwayat dihapus.
+3. Syarat konfirmasi penjemputan kini: status "Sampah Dijemput" + bukti sudah diunggah (bukan lagi berat aktual).
+4. api.php: kurir tidak lagi wajib mengisi berat untuk menyelesaikan pesanan (poin & pendapatan memakai estimasi berat bila berat aktual kosong). Berat aktual tetap bisa diisi Admin.
+5. api.php: Admin juga tidak lagi wajib mengisi berat aktual untuk menyelesaikan pesanan (bukti penjemputan tetap wajib).
+
+6. Chat kurir: satu percakapan per pelanggan. Pesan dari semua pesanan pelanggan yang sama digabung berurutan waktu; tiap pesan menampilkan tanggal (dd/mm/yyyy), jam, dan "Pesanan ke-N + kode pesanan". Pesan baru dikirim ke pesanan aktif terbaru pelanggan itu.
+7. Perbaikan "Sesi habis atau tidak diizinkan": admin, kurir, dan user kini memakai cookie sesi terpisah (RH_ADMIN, RH_KURIR, RH_USER) lewat session_boot.php, jadi login peran lain di browser yang sama tidak lagi menimpa sesi yang sedang dipakai. Logout hanya keluar dari peran yang dipakai. Setelah update, semua orang perlu login ulang satu kali.
+
+8. Admin > Bukti Foto Pengiriman: kolom/foto timbangan dihapus (juga di detail pesanan).
+9. Bukti pembayaran transfer/e-wallet: pesanan hanya bisa dikonfirmasi/ditugaskan/diselesaikan bila FILE buktinya benar-benar ada di server (uploads/payments). Halaman Bukti Foto Pembayaran kini menampilkan semua pesanan non-tunai dan menandai "Bukti tidak ditemukan"; admin dapat memakai "Minta Unggah Ulang" agar pelanggan mengunggah bukti lagi. pesan_proses.php juga membatalkan pesanan bila bukti gagal tersimpan.
+
+10. Pesanan yang sudah Selesai/Ditolak/Dibatalkan dikunci: tombol "Ubah status" diganti "Terkunci" dan server menolak perubahan status apa pun (api.php order_update).

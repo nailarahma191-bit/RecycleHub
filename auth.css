@@ -1,0 +1,31 @@
+/* Gaya bersama halaman login Admin & Kurir */
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f1f6f2;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#0e3b2e;padding:20px}
+.login-card{width:min(420px,100%);background:#fff;border:1px solid #d8e5dc;border-radius:22px;padding:32px;box-shadow:0 12px 35px #0e3b2e0c}
+.brand{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:28px}
+.brand img{width:155px;height:auto;object-fit:contain}
+.role-pill{background:#0e3b2e;color:#fff;font-size:12px;font-weight:700;padding:7px 14px;border-radius:30px}
+h2{text-align:center;margin:0 0 8px;font-size:25px}
+.subtitle{text-align:center;color:#718078;font-size:13px;margin:0 0 26px}
+.field{margin-bottom:17px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+input{width:100%;padding:13px 14px;border:1.5px solid #d8e5dc;border-radius:11px;outline:none;font:inherit}
+input:focus{border-color:#12845c;box-shadow:0 0 0 3px #12845c1a}
+button{width:100%;border:0;border-radius:11px;padding:14px;background:#0e3b2e;color:#fff;font:700 14px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;transition:background .2s}
+button:hover{background:#12845c}
+.back{display:block;text-align:center;margin-top:20px;font-size:13px;color:#12845c;text-decoration:none}
+.back:hover{text-decoration:underline}
+
+/* Peringatan yang tampil di dalam halaman */
+.auth-alert{display:flex;gap:12px;align-items:flex-start;margin:0 0 20px;padding:13px 15px;border-radius:13px;border:1px solid;font-size:13px;line-height:1.55;animation:alertIn .25s ease-out}
+.auth-alert strong{display:block;font-size:14px;margin-bottom:2px}
+.auth-alert__icon{flex:0 0 26px;height:26px;display:grid;place-items:center;border-radius:9px;font-weight:800;font-size:14px;background:#fff}
+.auth-alert--error{background:#fff2f1;border-color:#f3ceca;color:#8f2a22}
+.auth-alert--error .auth-alert__icon{color:#d64b38}
+.auth-alert--warning{background:#fff9e9;border-color:#f1dfae;color:#7a5200}
+.auth-alert--warning .auth-alert__icon{color:#a66b08}
+.auth-alert--success{background:#effaf3;border-color:#ccebd7;color:#14603f}
+.auth-alert--success .auth-alert__icon{color:#11845e}
+.auth-alert--info{background:#eef6fb;border-color:#cfe3f0;color:#26506b}
+@keyframes alertIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.auth-alert{animation:none}}

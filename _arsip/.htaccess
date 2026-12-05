@@ -1,0 +1,4 @@
+# Folder arsip: file lama/debug, tidak boleh diakses dari browser
+<FilesMatch ".*">
+    Require all denied
+</FilesMatch>

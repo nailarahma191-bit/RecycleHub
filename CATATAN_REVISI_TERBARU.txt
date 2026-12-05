@@ -1,0 +1,158 @@
+REVISI TERBARU - ReCycleHub
+===========================
+
+1. LUPA KATA SANDI (tanpa email)
+   - User: re_user.php -> "Lupa kata sandi?"; Kurir: kurir_login.php -> lupa_sandi.php.
+   - Verifikasi memakai EMAIL AKUN + NOMOR TELEPON TERDAFTAR, lalu langsung membuat sandi baru. Tidak ada email dikirim.
+   - Dibatasi 5 percobaan gagal / 15 menit per email (10 per IP). Akun admin tidak bisa direset dari sini.
+   - Akun tanpa nomor telepon tidak bisa memakai fitur ini (minta admin).
+
+2. BATAS JARAK
+   - Penjemputan hanya di radius 40 km dari titik ReCycleHub (sekitar Kabupaten Bogor).
+   - Dicek di browser (pesan langsung muncul saat memilih lokasi) dan di server (pesan_proses.php).
+   - Ubah radius: tabel settings, key max_pickup_km (atau konstanta MAX_PICKUP_KM di lib.php).
+   - Catatan: ini lingkaran jarak, bukan batas administratif persis; area tepi Bekasi/Depok yang dekat ikut terjangkau.
+
+3. PEMBATALAN & PENOLAKAN
+   - User: tombol "Batalkan pesanan" di Lacak Pesanan, hanya saat status Menunggu Konfirmasi / Diproses / Ditugaskan.
+     Konfirmasi memuat peringatan: uang TIDAK DIKEMBALIKAN. Admin dan kurir yang sudah ditugaskan diberi notifikasi.
+   - Kurir: tombol "Tolak Penugasan" (wajib alasan) saat status Ditugaskan. Pesanan kembali ke admin (status Diproses,
+     tanpa kurir), admin & user diberi notifikasi. Admin melihat penanda "Ditolak kurir", dan kurir yang menolak
+     tidak bisa ditugaskan lagi untuk pesanan yang sama. Kurir tidak lagi bisa menutup pesanan sendiri sebagai Ditolak/Dibatalkan.
+   - Status "Dibatalkan" kini tampil terpisah dari "Ditolak" di admin.
+
+4. PUSAT BANTUAN
+   - User dan kurir: kolom "Tanya Admin" di halaman Bantuan. Admin: menu baru "Pusat Bantuan" (daftar percakapan,
+     jumlah belum dibaca, balas langsung). Penanya mendapat notifikasi saat dijawab.
+
+5. CHAT KURIR
+   - Chat hanya selama pesanan berjalan. Setelah Selesai/Dibatalkan/Ditolak tombol chat hilang dan kirim pesan ditolak server.
+     Chat kembali tersedia saat user memesan lagi dan kurir ditugaskan.
+
+6. LAPORAN CSV
+   - Ada filter tanggal, pilihan pemisah (titik koma untuk Excel Indonesia / koma), BOM UTF-8.
+   - Isi: kop laporan, rincian per timbangan (No, kode, tanggal, pelanggan, kurir, jenis, berat, harga/kg, nilai),
+     baris TOTAL, lalu rekap per jenis sampah. Angka polos (tanpa "Rp"/titik ribuan) agar bisa dijumlah di Excel.
+
+7. JENIS SAMPAH
+   - Form pemesanan dan Harga Sampah di user kini dibaca dari tabel waste_types (hanya status Aktif).
+     Tambah/ubah/nonaktifkan di admin langsung berlaku di user setelah halaman dimuat ulang.
+   - Ikon dipilih dari nama/kategori (plastik, kertas, kardus, kaca, logam), selain itu ikon "lainnya".
+   - Elektronik & Baterai yang sudah ada di database kini ikut tampil di user. Nonaktifkan di admin bila belum ingin dilayani.
+
+8. ADMIN
+   - Fitur menambah/mengelola admin lain dihapus (menu, tombol, dan endpoint admin_save).
+   - Admin bisa menambah kurir langsung: Jadwal & Petugas -> Tambah Kurir (nama, telepon, email, NIK opsional,
+     sandi awal; kosong = dibuatkan acak dan ditampilkan sekali). Pendaftaran mandiri kurir tetap ada.
+
+9. EDUKASI
+   - Halaman Edukasi diperluas: mengapa daur ulang, 3 langkah, panduan 8 jenis sampah (boleh/hindari/tips),
+     kode plastik 1-7, perkiraan waktu terurai, mitos & fakta, dan tombol pesan.
+
+File baru: lupa_sandi.php, migrasi_revisi_bantuan_batal_tolak.sql
+Tabel baru (dibuat otomatis): support_messages, order_declines, reset_attempts.
+
+
+REVISI PAK YUSUF M (1 Des 2026)
+===============================
+1. TARIF PENJEMPUTAN BERDASARKAN JARAK (diatur admin)
+   - Admin: menu baru "Tarif Penjemputan". Tarif per km tiap kendaraan bisa diubah (turunkan agar lebih terjangkau) dan
+     admin bisa menambah "potongan harga (%)" per rentang jarak (mis. 0 - <5 km potongan 30%). Ada tabel contoh ongkos.
+   - Rumus: ongkos = tarif kendaraan/km x jarak, dikurangi potongan rentang jarak. Disimpan di settings (key pickup_tariff).
+   - Perubahan tarif hanya untuk pesanan baru; ongkos pesanan yang sudah dibayar dikunci (tidak berubah walau berat/tarif berubah).
+2. UANG USER PER KILOGRAM
+   - Uang user = berat sampah x harga per kg (harga diatur admin di Jenis & Harga Sampah). Dicatat di tabel user_earnings
+     saat pesanan Selesai (memakai hasil timbang bila ada, jika tidak memakai estimasi), user diberi notifikasi.
+   - Dashboard user: kartu "Uang dari Sampah" dan daftar uang per pesanan. Form pemesanan menampilkan "Uang yang Kamu Terima (estimasi)".
+3. PENGHASILAN KURIR DARI ONGKOS
+   - Kurir menerima 70% dari ongkos penjemputan yang dibayar user (masuk saldo saat Selesai, seperti sebelumnya).
+   - Rincian ongkos di form user menampilkan jelas: bagian kurir (70%) dan biaya layanan ReCycleHub sebelum user memesan;
+     juga tampil di kartu pesanan. Halaman kurir memakai nominal dari server (termasuk potongan jarak).
+4. PEMILIHAN KURIR OTOMATIS
+   - Setelah admin mengonfirmasi pembayaran, sistem memilih kurir: pesanan berjalan paling sedikit -> total berat berjalan
+     paling ringan -> total pesanan paling sedikit -> kode terkecil. Kurir nonaktif/diblokir dan kurir yang menolak pesanan itu dilewati.
+   - Kurir terpilih tampil di Lacak Pesanan user. Bila kurir menolak, sistem mencarikan pengganti otomatis. Bila belum ada kurir
+     tersedia, sistem mencoba lagi otomatis (saat polling) dan admin diberi notifikasi. Admin tetap bisa menugaskan manual.
+5. WAJIB BAYAR ONGKOS DI MUKA
+   - Pembayaran tunai di tempat dihapus untuk pesanan baru. User wajib memilih Transfer Bank / E-Wallet dan mengunggah bukti
+     sebelum pesanan bisa dikirim; server menolak pesanan tanpa bukti. Pesanan baru terkonfirmasi setelah admin memverifikasi.
+   - Nominal yang dibayar = ongkos penjemputan saja (bukan lagi sampah + ongkos). Pesanan lama bertipe Tunai tetap tampil normal.
+File berubah: lib.php, api.php, pesan_proses.php, re_user.php, re_admin.php, re_kurir.php. Tabel baru: user_earnings (otomatis).
+
+
+REVISI LANJUTAN (1 Des 2026): PESANAN OTOMATIS, JADWAL & IZIN KURIR, PENARIKAN UANG USER
+=========================================================================================
+A. Pesanan tanpa konfirmasi admin
+   - Setelah user memesan (bukti bayar ongkos wajib), pembayaran langsung dianggap sah, status langsung "Diproses", dan
+     sistem langsung memilih kurir. Admin hanya mendapat notifikasi; bukti tetap bisa dilihat di Detail pesanan.
+B. Kurir dipilih sesuai hari & jam penjemputan
+   - Halaman kurir baru "Jadwal Kerja & Izin": atur hari & jam kerja mingguan, dan lapor Sakit/Izin (rentang tanggal).
+   - Sistem hanya memilih kurir yang jadwalnya mencakup hari + jam penjemputan dan tidak sakit/izin; lalu yang bebannya paling ringan.
+     Kurir yang belum mengatur jadwal dianggap tersedia setiap hari & jam.
+   - Kurir lapor sakit/izin -> pesanannya (status Ditugaskan/Menuju Lokasi) pada rentang itu dialihkan otomatis ke kurir lain;
+     bila belum ada pengganti, sistem mencoba lagi otomatis dan admin/user diberi notifikasi. Admin melihat status sakit/izin di Jadwal & Petugas.
+C. Ongkos langsung ke kurir
+   - Ongkos (70%) langsung masuk saldo kurir saat ditugaskan. Bila kurir diganti/menolak/sakit atau pesanan dibatalkan/ditolak,
+     ongkos dicabut dari kurir lama dan masuk ke kurir pengganti.
+D. Penarikan uang sampah user
+   - Dashboard user: saldo uang sampah, form tarik (Cash / Transfer Bank / E-Wallet), riwayat penarikan.
+   - Admin: panel "Penarikan Uang Sampah dari User" di menu Penarikan; admin mengonfirmasi (sudah dikirim/diberikan sesuai nominal) atau menolak.
+Tabel baru (dibuat otomatis, juga ada di migrasi_revisi_pak_yusuf.sql): courier_schedules, courier_leaves, user_withdrawals.
+File berubah: lib.php, api.php, pesan_proses.php, re_user.php, re_admin.php, re_kurir.php.
+
+
+REVISI KONSEP (2 Des 2026): ONGKOS DIBAYAR LANGSUNG KE KURIR TERPILIH
+====================================================================
+- User tetap mendapat uang dari sampah (berat x harga/kg) dan tetap membayar ongkos. Ongkos dibayar LANGSUNG ke rekening bank /
+  e-wallet kurir yang dipilih otomatis oleh sistem (bukan rekening admin). Kurir menerima 100% ongkos; tidak ada penarikan kurir ke admin.
+- Alur user: pilih tanggal & jam -> sistem memilih kurir yang bertugas (jadwal, tidak sakit/izin, punya rekening, beban paling ringan)
+  dan menampilkan nama + rekening kurir -> user transfer & unggah bukti -> pesanan langsung ditugaskan ke kurir itu.
+- Kurir yang memeriksa bukti (Detail Pesanan): "Bukti sesuai, konfirmasi" atau "Belum sesuai" (user diminta unggah ulang). Kurir baru bisa
+  berangkat setelah konfirmasi. Kurir bisa menolak penugasan sebelum mengonfirmasi (sistem cari pengganti, user bayar ke kurir baru).
+  Bila kurir sakit/izin setelah bukti dikonfirmasi, pesanan dialihkan dan kurir baru diminta mengoordinasikan ongkos dengan kurir lama.
+- Kurir: menu "Pendapatan & Rekening" (isi rekening wajib, riwayat ongkos diterima, tanpa tarik saldo) dan "Jadwal Kerja & Izin".
+- Admin: hanya melihat (detail pesanan, bukti, kurir); tidak mengonfirmasi pembayaran. Admin melihat kurir bertugas per tanggal, jam kerja,
+  dan yang sakit/izin di Jadwal & Petugas. Admin tetap mengonfirmasi penarikan uang sampah user.
+- User: setelah penjemputan selesai, uang sampah bisa ditarik ke bank / e-wallet pribadi (admin yang mengonfirmasi).
+- Kurir lama wajib mengisi rekening dulu di Pendapatan & Rekening; tanpa itu sistem tidak memilihnya.
+Tabel/kolom baru: courier_accounts, orders.payment_courier_id (otomatis & ada di migrasi_revisi_pak_yusuf.sql).
+
+
+REVISI (2 Des 2026): REKENING KURIR SAAT DAFTAR & MENU PENARIKAN UANG USER
+==========================================================================
+- Form pendaftaran kurir (daftar_kurir.php) kini mewajibkan rekening bank DAN e-wallet (nama, nomor, nama pemilik). Disimpan di
+  courier_applications; saat admin menyetujui, otomatis disalin ke courier_accounts (tujuan pembayaran ongkos dari user).
+  Kurir lama/dibuat admin mengisi di menu Pendapatan & Rekening (bank dan e-wallet keduanya wajib).
+- User: menu sidebar baru "Penarikan Uang" (saldo, form tarik, uang per pesanan, riwayat). Hanya Transfer Bank / E-Wallet; nama bank/e-wallet,
+  nomor, dan nama pemilik wajib. Admin melihat nominal & tujuan, mengirim uang, lalu menekan Konfirmasi (atau Tolak dengan alasan).
+
+
+REVISI (3 Des 2026): SHIFT KURIR ADIL, JADWAL TANGGAL, BAYAR TUNAI KE KURIR
+==========================================================================
+SHIFT (diatur sistem, bukan manual)
+- Hari kerja Senin-Sabtu, MINGGU LIBUR. Dua shift: Pagi 08.00-12.00 dan Siang 13.00-17.00 (istirahat 12.00-13.00).
+- Kurir dibagi 2 kelompok yang seimbang; tiap pekan kelompok bertukar shift, jadi semua kurir mendapat jam pagi & siang sama banyak
+  (dalam 8 pekan tiap kurir: 24 hari pagi, 24 hari siang, 8 hari libur). Kurir baru otomatis masuk kelompok yang anggotanya lebih sedikit.
+- Jam penjemputan user: 08.00-10.00 & 10.00-12.00 (shift Pagi), 13.00-15.00 & 15.00-17.00 (shift Siang). Tiap kurir maks. 2 pesanan per jam.
+- Kurir dipilih dari yang shift-nya pada hari itu melayani jam tersebut, tidak sakit/izin, punya rekening, belum penuh; lalu yang paling
+  ringan beban pesanannya PADA TANGGAL itu (adil per hari), tie-break total pesanan sepanjang waktu.
+- Kurir tidak lagi mengatur jadwal sendiri; halaman "Shift & Izin" menampilkan shift 14 hari ke depan + lapor sakit/izin (pesanan dialihkan otomatis).
+JADWAL USER
+- Bisa pesan hari ini, besok, atau hari berikutnya (maks. 30 hari). Tanggal terlewat & hari Minggu ditolak (di form dan di server).
+  Pesanan hari ini harus minimal 60 menit sebelum jam mulai. Jam yang tampil hanya yang tersedia (kurir bertugas & belum penuh).
+- Pesanan untuk hari berikutnya langsung ditugaskan ke kurir shift hari itu, tetapi kurir baru bisa memulai penjemputan pada tanggalnya.
+BAYAR
+- Ongkos boleh dibayar: Transfer Bank / E-Wallet ke rekening kurir (bukti diperiksa kurir) ATAU Tunai langsung ke kurir saat penjemputan.
+  Tunai 100% untuk kurir, tidak disetor ke admin. Admin hanya melihat.
+Kolom baru: couriers.shift_group (otomatis & ada di recyclehub_database_lengkap.sql).
+
+
+REVISI LANJUTAN
+===============
+1. Penarikan uang user minimal Rp10.000 (konstanta MIN_USER_WITHDRAW di lib.php; dicek di browser & server).
+2. Ikon jenis sampah mengikuti nama/kategori (plastik, kertas, elektronik, baterai, organik, tekstil, minyak, karet, kayu, dst). Jenis tanpa ikon khusus mendapat lencana unik (huruf awal + warna), bukan ikon umum yang sama.
+3. Sidebar admin bisa digulir.
+4. Tarif Penjemputan: aksi "Ubah" kini bisa mengubah nama kendaraan, batas berat, dan tarif per km.
+5. Potongan harga berdasarkan jarak dihapus (admin, user, kurir, server).
+6. Menu "Bukti Foto Pembayaran" dihapus dari admin; bukti pembayaran hanya diperiksa di halaman kurir. Admin hanya melihat "Bukti Foto Penjemputan".
+7. Halaman Jadwal & Petugas dirapikan.
